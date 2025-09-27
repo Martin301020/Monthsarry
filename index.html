@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Loading Screen and Theme Styles -->
+  <style>
+    #loading-screen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #4a6fa5, #6c5b7b);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      transition: opacity 0.5s ease-out;
+    }
+    
+    .loading-spinner {
+      width: 50px;
+      height: 50px;
+      border: 5px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      border-top-color: #fff;
+      animation: spin 1s ease-in-out infinite;
+      margin-bottom: 20px;
+    }
+    
+    .loading-message {
+      color: white;
+      font-size: 1.5rem;
+      text-align: center;
+      max-width: 80%;
+      margin: 0 auto 10px;
+      padding: 0 20px;
+    }
+    
+    .loading-percentage {
+      color: white;
+      font-size: 1.8rem;
+      font-weight: bold;
+      margin: 10px 0;
+    }
+    
+    .loading-bar-container {
+      width: 80%;
+      max-width: 300px;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 5px;
+      margin: 10px 0;
+      overflow: hidden;
+    }
+    
+    .loading-bar {
+      height: 100%;
+      width: 0%;
+      background: white;
+      border-radius: 5px;
+      transition: width 0.3s ease;
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    
+    /* Dark mode styles */
+    body.dark-mode {
+      --primary-color: #6b9bcf;
+      --secondary-color: #a0a0a0;
+      --accent-color: #ff8a8a;
+      --light-bg: #1a1a1a;
+      --card-bg: #2d2d2d;
+      --text-color: #f0f0f0;
+      --menu-bg: #252525;
+      --menu-item-hover: #3a3a3a;
+      --menu-text: #f0f0f0;
+    }
+    
+    /* Light mode variables */
+    :root {
+      --menu-bg: #f8f9fa;
+      --menu-item-hover: #e9ecef;
+      --menu-text: #333;
+    }
+    
+    /* Ensure text visibility in dark mode */
+    body.dark-mode .card,
+    body.dark-mode .browser-header,
+    body.dark-mode .browser-url,
+    body.dark-mode .side-menu,
+    body.dark-mode .menu-item,
+    body.dark-mode .menu-content h2 {
+      color: var(--menu-text);
+    }
+    
+    body.dark-mode .info-value,
+    body.dark-mode .card-title,
+    body.dark-mode .browser-url {
+      color: var(--text-color);
+    }
+    
+    /* Sidebar styles */
+    .side-menu {
+      background-color: var(--menu-bg);
+      color: var(--menu-text);
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+    
+    .menu-item {
+      color: var(--menu-text);
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    
+    .menu-item:hover {
+      background-color: var(--menu-item-hover);
+    }
+    
+    .menu-content h2 {
+      color: var(--primary-color);
+    }
+    
+    .theme-toggle {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--card-bg);
+      border: none;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+      z-index: 100;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .theme-toggle:hover {
+      transform: scale(1.1);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    }
+    
+    .theme-toggle i {
+      font-size: 1.5rem;
+      color: var(--text-color);
+    }
+  </style>
+  <!-- Font Awesome for icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Soto And Hera</title>
+<style>
+  /* Popup Styles */
+  .popup-container {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.7);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+  }
+  
+  .popup-content {
+    background: var(--card-bg);
+    padding: 30px;
+    border-radius: var(--border-radius);
+    width: 90%;
+    max-width: 500px;
+    position: relative;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    color: var(--text-color);
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+  
+  .popup-content h3 {
+    margin-bottom: 20px;
+    color: var(--primary-color);
+    text-align: center;
+    transition: color 0.3s ease;
+  }
+  
+  .close-popup {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    color: var(--text-color);
+    transition: color 0.3s ease;
+  }
+  
+  .close-popup:hover {
+    color: var(--accent-color);
+  }
+  
+  .form-group {
+    margin-bottom: 20px;
+  }
+  
+  .form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 500;
+    color: var(--text-color);
+    transition: color 0.3s ease;
+  }
+  
+  .form-group input[type="tel"],
+  .form-group textarea {
+    width: 100%;
+    padding: 12px;
+    background-color: var(--light-bg);
+    color: var(--text-color);
+    border: 1px solid var(--secondary-color);
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 16px;
+    transition: all 0.3s ease;
+    transition: border-color 0.3s;
+    background-color: var(--card-bg);
+    color: var(--text-color);
+  }
+  
+  .form-group textarea {
+    min-height: 150px;
+    resize: vertical;
+  }
+  
+  .form-group input[type="tel"]:focus,
+  .form-group textarea:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 2px rgba(74, 111, 165, 0.2);
+  }
+  
+  .btn[type="submit"] {
+    width: 100%;
+    padding: 12px;
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 600;
+    transition: background-color 0.3s;
+  }
+  
+  .btn[type="submit"]:hover {
+    background-color: #3a5a8a;
+  }
+  
+  /* Dark mode adjustments */
+  body.dark-mode .popup-content {
+    background: var(--card-bg);
+  }
+  
+  body.dark-mode .form-group input[type="tel"],
+  body.dark-mode .form-group textarea {
+    background-color: #2d2d2d;
+    border-color: #555;
+  }
+  
+  body.dark-mode .form-group input[type="tel"]:focus,
+  body.dark-mode .form-group textarea:focus {
+    border-color: var(--primary-color);
+  }
+  
+  :root {
+    --primary-color: #4a6fa5;
+    --secondary-color: #6c757d;
+    --accent-color: #ff6b6b;
+    --light-bg: #f8f9fa;
+    --card-bg: #ffffff;
+    --text-color: #333333;
+    --border-radius: 12px;
+    --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--light-bg);
+    color: var(--text-color);
+    line-height: 1.6;
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 25px;
+    margin-top: 30px;
+  }
+
+  .card {
+    background: var(--card-bg);
+    border-radius: var(--border-radius);
+    box-shadow: var(--box-shadow);
+    padding: 25px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #eee;
+  }
+
+  .card-icon {
+    width: 40px;
+    height: 40px;
+    background-color: #e9f0ff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 15px;
+    color: var(--primary-color);
+    font-size: 1.2rem;
+  }
+
+  .card-title {
+    font-size: 1.3rem;
+    color: var(--primary-color);
+    margin: 0;
+  }
+
+  .card-content {
+    margin-top: 15px;
+  }
+
+  .profile-img {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #fff;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    margin: 0 auto 15px;
+    display: block;
+  }
+
+  .info-item {
+    display: flex;
+    margin-bottom: 10px;
+    align-items: center;
+  }
+
+  .info-label {
+    font-weight: 600;
+    color: var(--primary-color);
+    min-width: 100px;
+  }
+
+  .info-value {
+    color: var(--text-color);
+  }
+
+  .btn {
+    display: inline-block;
+    background: var(--primary-color);
+    color: white;
+    padding: 10px 20px;
+    border-radius: 5px;
+    text-decoration: none;
+    transition: background 0.3s ease;
+    border: none;
+    cursor: pointer;
+    font-size: 0.95rem;
+    margin-top: 15px;
+  }
+
+  .btn:hover {
+    background: #3a5a8a;
+    transform: translateY(-2px);
+  }
+
+  .countdown {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: var(--accent-color);
+    text-align: center;
+    margin: 20px 0;
+    font-family: 'Courier New', monospace;
+  }
+
+  .hidden {
+    display: none;
+  }
+
+  /* Responsive Design */
+  @media (max-width: 1200px) {
+    .container {
+      padding: 20px 30px;
+    }
+  }
+
+  @media (max-width: 992px) {
+    .card-grid {
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .browser-header {
+      max-width: 95%;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .container {
+      padding: 15px 20px;
+    }
+
+    .card {
+      padding: 20px;
+    }
+
+    .card-grid {
+      grid-template-columns: 1fr;
+      gap: 15px;
+    }
+
+    .browser-header {
+      padding: 6px 12px;
+    }
+
+    .browser-url {
+      font-size: 11px;
+      padding: 3px 8px;
+    }
+
+    .countdown {
+      font-size: 1.3rem;
+      margin: 15px 0;
+    }
+  }
+
+  @media (max-width: 576px) {
+    .container {
+      padding: 10px 15px;
+    }
+
+    .card {
+      padding: 15px;
+    }
+
+    .card-header {
+      flex-direction: column;
+      text-align: center;
+    }
+
+    .card-icon {
+      margin: 0 auto 10px;
+    }
+
+    .profile-img {
+      width: 80px;
+      height: 80px;
+    }
+
+    .browser-header {
+      padding: 5px 10px;
+    }
+
+    .browser-dot {
+      width: 10px;
+      height: 10px;
+    }
+
+    .browser-url {
+      font-size: 10px;
+      padding: 2px 6px;
+    }
+
+    .countdown {
+      font-size: 1.1rem;
+      margin: 10px 0;
+    }
+  }
+
+  @media (max-width: 400px) {
+    .browser-header {
+      padding: 4px 8px;
+    }
+
+    .browser-dot {
+      width: 8px;
+      height: 8px;
+    }
+
+    .browser-url {
+      display: none;
+    }
+  }
+
+  /* Browser Header Styles */
+  .browser-header {
+    background: #f5f5f5;
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+    border-bottom: 1px solid #e0e0e0;
+    margin: 20px auto 0;
+    max-width: 1200px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  }
+
+  .browser-controls {
+    display: flex;
+    gap: 6px;
+    margin-right: 10px;
+  }
+
+  .browser-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .browser-url {
+    flex: 1;
+    background: white;
+    border-radius: 4px;
+    padding: 4px 12px;
+    font-size: 12px;
+    color: #555;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    border: 1px solid #ddd;
+  }
+
+  .browser-actions {
+    margin-left: 10px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-right: 8px;
+  }
+
+  .menu-button {
+    width: 20px;
+    height: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    cursor: pointer;
+  }
+
+  .menu-line {
+    width: 100%;
+    height: 2px;
+    background-color: #888;
+    border-radius: 2px;
+    transition: all 0.3s ease;
+  }
+
+  /* Side Menu Styles */
+  .side-menu {
+    position: fixed;
+    top: 0;
+    right: -300px;
+    width: 280px;
+    height: 100%;
+    background-color: var(--menu-bg);
+    box-shadow: -2px 0 10px rgba(0, 0, 0, 0.1);
+    transition: right 0.3s ease, background-color 0.3s ease;
+    z-index: 1000;
+    padding: 20px;
+    overflow-y: auto;
+  }
+
+  .side-menu.active {
+    right: 0;
+  }
+
+  .menu-item {
+    padding: 12px 15px;
+    margin: 5px 0;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s;
+    color: var(--menu-text);
+    background-color: var(--menu-item-bg);
+  }
+  
+  .menu-item:hover {
+    background-color: var(--menu-item-hover);
+  }
+
+  .menu-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.5);
+    z-index: 999;
+  }
+
+  .menu-overlay.active {
+    display: block;
+  }
+
+  @media (max-width: 400px) {
+    .side-menu {
+      width: 100%;
+      right: -100%;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .card-grid {
+      grid-template-columns: 1fr;
+    }
+    
+    .container {
+      padding: 15px;
+    }
+  }
+</style>
+</head>
+<body>
+  <!-- Loading Screen -->
+  <div id="loading-screen">
+    <div class="loading-spinner"></div>
+    <div class="loading-message">Please Wait For The Loading To Finish My Love...</div>
+    <div class="loading-percentage">0%</div>
+    <div class="loading-bar-container">
+      <div class="loading-bar"></div>
+    </div>
+  </div>
+  
+  <!-- Theme Toggle Button -->
+  <button id="themeToggle" class="theme-toggle" aria-label="Toggle dark/light mode">
+    <i class="fas fa-moon"></i>
+  </button>
+  
+  <!-- Reply Popup -->
+  <div id="replyPopup" class="popup-container">
+    <div class="popup-content">
+      <span class="close-popup">&times;</span>
+      <h3>Send Me a Message</h3>
+      <form id="replyForm">
+        <div class="form-group">
+          <label for="phone">Your Phone Number (with country code):</label>
+          <input type="tel" id="phone" name="phone" placeholder="e.g., +1234567890" required>
+        </div>
+        <div class="form-group">
+          <label for="message">Your Message:</label>
+          <textarea id="message" name="message" required></textarea>
+        </div>
+        <button type="submit" class="btn">Send Message</button>
+      </form>
+    </div>
+  </div>
+  
+<header class="browser-header">
+  <div class="browser-controls">
+    <span class="browser-dot" style="background: #ff5f56;"></span>
+    <span class="browser-dot" style="background: #ffbd2e;"></span>
+    <span class="browser-dot" style="background: #27c93f;"></span>
+  </div>
+  <div class="browser-url">
+    <span>https://sotohera.com</span>
+  </div>
+  <div class="browser-actions">
+    <div class="menu-button" id="menuToggle">
+      <span class="menu-line"></span>
+      <span class="menu-line"></span>
+      <span class="menu-line"></span>
+    </div>
+  </div>
+</header>
+
+<!-- Side Menu -->
+<div class="side-menu" id="sideMenu">
+  <div class="menu-content">
+    <h2 style="color: var(--primary-color); margin-bottom: 20px; text-align: center;">Menu</h2>
+    <div class="menu-item" onclick="scrollToSection('home')">🏠 Home</div>
+    <div class="menu-item" onclick="scrollToSection('profile')">👤 Profile</div>
+    <div class="menu-item" onclick="scrollToSection('wishes')">💌 My Girlfriend</div>
+    <div class="menu-item" onclick="scrollToSection('additional')">⏱️ Countdown</div>
+    <div class="menu-item" style="margin-top: 30px; color: #666; font-style: italic;">
+      Made with ❤️ for you
+    </div>
+  </div>
+</div>
+<div class="menu-overlay" id="menuOverlay"></div>
+
+<div class="container">
+  <div class="card-grid">
+    <!-- Home Card -->
+    <div id="home" class="card">
+      <div class="card-header">
+        <div class="card-icon">🏠</div>
+        <h2 class="card-title">Hello, Isay Nephilim!</h2>
+      </div>
+      <div class="card-content">
+        <div style="text-align: center; margin: 15px 0;">
+          <img src="koe-no-katachi-a-silent-voice.gif" style="max-width: 100%; border-radius: 8px;">
+        </div>
+        <p style="text-align: center; color: #666; margin: 15px 0;">
+          The sky is softly cloudy today, with a gentle breeze caressing your heart 🌸<br>
+          Wishing you a lovely day (◕‿◕✿)
+        </p>
+        <div style="text-align: center; color: #4a6fa5; font-weight: 500;">
+          🕛 <span id="datetime"></span> | 🌡️ 26°C
+        </div>
+      </div>
+    </div>
+
+    <!-- Profile Card -->
+    <div id="profile" class="card">
+      <div class="card-header">
+        <div class="card-icon">👤</div>
+        <h2 class="card-title">Profile</h2>
+      </div>
+      <div class="card-content" style="text-align: center;">
+        <img src="hera.jpg" alt="Profile Photo" class="profile-img">
+        <div class="info-item">
+          <span class="info-label">Roleplay Name:</span>
+          <span class="info-value" style="font-weight: bold;">Isay Nephilim</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Birthdate:</span>
+          <span class="info-value" style="font-weight: bold;">March 10, 2004</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Hobbies:</span>
+          <span class="info-value" style="font-weight: bold;">Watching movies, playing Mobile Legends</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Loves:</span>
+          <span class="info-value" style="font-weight: bold;">She Loves Her Whole Family, Her Friends, and Her Hobbies, She Loves Me</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Music Player Card -->
+    <div id="music" class="card">
+      <div class="card-header">
+        <div class="card-icon">🎵</div>
+        <h2 class="card-title">Our Song</h2>
+      </div>
+      <div class="card-content" style="text-align: center;">
+        <div style="margin: 15px 0;">
+          <img src="Lil_Eddie.jpg" alt="Our Song" style="width: 100%; max-width: 300px; border-radius: 8px; margin-bottom: 15px;">
+          <h3 style="margin: 10px 0; color: #4a6fa5;">Statue - Lil Eddie</h3>
+          <div style="margin: 15px 0;">
+            <audio id="bgMusic" controls autoplay loop style="width: 100%; max-width: 300px; margin: 0 auto;">
+              <source src="Statue.mp3" type="audio/mpeg">
+              Your browser does not support the audio element.
+            </audio>
+          </div>
+          <p style="color: #666; font-style: italic; ">"Darling, you look perfect tonight"</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Wishes Card -->
+    <div id="wishes" class="card">
+      <div class="card-header">
+        <div class="card-icon">🎉</div>
+        <h2 class="card-title">My Beautiful Girlfriend</h2>
+      </div>
+      <div class="card-content" style="text-align: center;">
+        <p style="font-size: 1.1rem; margin-bottom: 15px; line-height: 1.6;">
+          To the most amazing girlfriend in the world,<br>
+          Every moment with you feels like a dream come true. 💖
+        </p>
+        <img src="sotohera.jpg" alt="Us" style="max-width: 100%; border-radius: 8px; margin: 10px 0;">
+        <p style="margin-top: 15px; color: #666; font-style: italic;">
+          You're my sunshine on the rainiest days and my happiness every single day.
+        </p>
+        <p style="color: var(--primary-color); margin-top: 10px;">
+          Forever yours,<br>Me
+        </p>
+      </div>
+    </div>
+
+    <!-- Countdown Card -->
+    <div id="additional" class="card">
+      <div class="card-header">
+        <div class="card-icon">⏱️</div>
+        <h2 class="card-title">Countdown</h2>
+      </div>
+      <div class="card-content" style="text-align: center;">
+        <div class="countdown" id="countdown"></div>
+        <p style="color: #666; margin: 15px 0;">Time until your next special day!</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Update date and time
+  function updateDateTime() {
+    const now = new Date();
+    const options = { 
+      weekday: 'long', 
+      year: 'numeric', 
+      month: 'long', 
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit'
+    };
+    document.getElementById("datetime").textContent = now.toLocaleDateString('en-US', options);
+  }
+  
+  // Create anniversary popup with dynamic message and month counter
+  function showAnniversaryPopup(message, monthsTogether) {
+    const popup = document.createElement('div');
+    popup.style.position = 'fixed';
+    popup.style.top = '50%';
+    popup.style.left = '50%';
+    popup.style.transform = 'translate(-50%, -50%)';
+    popup.style.backgroundColor = 'white';
+    popup.style.padding = '30px';
+    popup.style.borderRadius = '15px';
+    popup.style.boxShadow = '0 5px 15px rgba(0,0,0,0.3)';
+    popup.style.zIndex = '1000';
+    popup.style.textAlign = 'center';
+    popup.style.maxWidth = '400px';
+    popup.style.width = '90%';
+    popup.style.animation = 'fadeIn 0.5s ease-out';
+    
+    // Add animation
+    const style = document.createElement('style');
+    style.textContent = `
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translate(-50%, -60%); }
+        to { opacity: 1; transform: translate(-50%, -50%); }
+      }
+      .confetti {
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        background-color: #f00;
+        opacity: 0.8;
+        animation: fall 3s linear infinite;
+      }
+      @keyframes fall {
+        to { transform: translateY(100vh) rotate(360deg); }
+      }
+    `;
+    document.head.appendChild(style);
+    
+    // Add confetti effect
+    for (let i = 0; i < 50; i++) {
+      const confetti = document.createElement('div');
+      confetti.className = 'confetti';
+      confetti.style.left = Math.random() * 100 + 'vw';
+      confetti.style.animationDelay = Math.random() * 5 + 's';
+      confetti.style.animationDuration = (Math.random() * 3 + 2) + 's';
+      confetti.style.backgroundColor = `hsl(${Math.random() * 360}, 100%, 75%)`;
+      confetti.style.width = Math.random() * 10 + 5 + 'px';
+      confetti.style.height = Math.random() * 10 + 5 + 'px';
+      confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+      document.body.appendChild(confetti);
+      
+      // Remove confetti after animation
+      setTimeout(() => {
+        confetti.remove();
+      }, 5000);
+    }
+    
+    popup.innerHTML = `
+      <h2 style="color: #ff6b6b; margin-bottom: 15px;">
+        🎉 Happy ${monthsTogether} Month${monthsTogether !== 1 ? 's' : ''} Together! 🎉
+      </h2>
+      <p style="margin: 15px 0; line-height: 1.6; font-size: 1.1rem;">
+        ${message}
+      </p>
+      <p style="font-style: italic; color: #666; margin-bottom: 20px;">
+        Every moment with you is a gift I'll always treasure.
+      </p>
+      <button onclick="closePopup(this)" 
+              style="background: linear-gradient(45deg, #ff6b6b, #ff8e8e); 
+                     color: white; 
+                     border: none; 
+                     padding: 12px 25px; 
+                     border-radius: 25px; 
+                     cursor: pointer;
+                     font-size: 1rem;
+                     font-weight: 600;
+                     transition: all 0.3s ease;
+                     box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
+        Close & Continue Loving You ❤️
+      </button>
+    `;
+    
+    document.body.appendChild(popup);
+    
+    // Add overlay with animation
+    const overlay = document.createElement('div');
+    overlay.style.position = 'fixed';
+    overlay.style.top = '0';
+    overlay.style.left = '0';
+    overlay.style.width = '100%';
+    overlay.style.height = '100%';
+    overlay.style.backgroundColor = 'rgba(0,0,0,0.7)';
+    overlay.style.zIndex = '999';
+    overlay.style.backdropFilter = 'blur(3px)';
+    overlay.style.transition = 'opacity 0.3s ease';
+    overlay.style.opacity = '0';
+    
+    // Function to close popup
+    window.closePopup = function(button) {
+      const popup = button.closest('div[style*="position: fixed"]');
+      const overlay = document.querySelector('div[style*="backdrop-filter"]');
+      if (popup) popup.style.animation = 'fadeOut 0.3s ease-out forwards';
+      if (overlay) overlay.style.opacity = '0';
+      
+      // Remove elements after animation
+      setTimeout(() => {
+        if (popup) popup.remove();
+        if (overlay) overlay.remove();
+      }, 300);
+    };
+    
+    // Add close on overlay click
+    overlay.onclick = function() {
+      closePopup(popup);
+    };
+    
+    // Add close on escape key
+    const handleEscape = (e) => {
+      if (e.key === 'Escape') {
+        closePopup(popup);
+        document.removeEventListener('keydown', handleEscape);
+      }
+    };
+    document.addEventListener('keydown', handleEscape);
+    
+    // Append elements
+    document.body.appendChild(overlay);
+    setTimeout(() => { overlay.style.opacity = '1'; }, 10);
+    document.body.appendChild(popup);
+    
+    // Add fade out animation
+    const fadeOutStyle = document.createElement('style');
+    fadeOutStyle.textContent = `
+      @keyframes fadeOut {
+        from { opacity: 1; transform: translate(-50%, -50%); }
+        to { opacity: 0; transform: translate(-50%, -60%); }
+      }
+    `;
+    document.head.appendChild(fadeOutStyle);
+  }
+
+  // Array of romantic messages for anniversaries
+  const anniversaryMessages = [
+    "Another beautiful month with you, my love! Each day with you is a blessing I cherish. 💖",
+    "Happy monthly anniversary! My heart still skips a beat every time I see you. 🌹",
+    "To the most amazing girlfriend in the world - happy anniversary! Every moment with you is precious. 💕",
+    "Another month of loving you, and my heart still races when you smile. Happy anniversary! 💘",
+    "Celebrating another month of your love - the greatest gift I've ever received. Happy anniversary my love! 🌟"
+  ];
+
+  // Track months together
+  const startDate = new Date('2024-09-17'); // Your starting date (YYYY-MM-DD)
+  
+  // Function to calculate months together
+  function getMonthsTogether() {
+    const now = new Date();
+    let months = (now.getFullYear() - startDate.getFullYear()) * 12;
+    months -= startDate.getMonth();
+    months += now.getMonth();
+    
+    // Adjust if current day is before the 17th
+    if (now.getDate() < 17) {
+      months--;
+    }
+    
+    return Math.max(0, months); // Return 0 if it's before the anniversary date
+  }
+  
+  // Function to update the music player based on months together
+  function updateMusicPlayer() {
+    const monthsTogether = getMonthsTogether();
+    const musicPlayer = document.getElementById('bgMusic');
+    const songTitle = document.querySelector('#music h3');
+    const songImage = document.querySelector('#music img');
+    const songQuote = document.querySelector('#music p');
+    
+    if (!musicPlayer || !songTitle || !songImage || !songQuote) return;
+    
+    // Calculate which 17-month cycle we're in (0 for first 17 months, 1 for next 17, etc.)
+    const cycle = Math.floor(monthsTogether / 17);
+    
+    // Store current time to resume playback
+    const currentTime = musicPlayer.currentTime;
+    const wasPlaying = !musicPlayer.paused;
+    
+    // Define songs for each cycle (add more as needed)
+    const songs = [
+      {
+        title: "Statue - Lil Eddie",
+        src: "Statue.mp3",
+        image: "Lil_Eddie.jpg",
+        quote: "\"Darling, you look perfect tonight\""
+      },
+      // Add more songs here for future cycles
+      {
+        title: "Dalangin - Earl Agustin",
+        src: "Dalangin.mp3",
+        image: "Earl.jpg",
+        quote: "\"Nahulog sa'yong mga mata\""
+      },
+
+      {
+        title: "Together - Neyo",
+        src: "Together.mp3",
+        image: "Neyo.jpg",
+        quote: "\"Girl, I got you and I want to give you what you never had\""
+      }
+
+    ];
+    
+    // Use modulo to cycle through songs array based on the cycle number
+    const currentSong = songs[cycle % songs.length] || songs[0];
+    
+    // Update the player
+    musicPlayer.src = currentSong.src;
+    songTitle.textContent = currentSong.title;
+    songImage.src = currentSong.image;
+    songQuote.textContent = currentSong.quote;
+    
+    // Restart playback if it was playing
+    if (wasPlaying) {
+      musicPlayer.currentTime = currentTime;
+      musicPlayer.play().catch(e => console.log("Autoplay prevented:", e));
+    }
+  }
+  
+  // Update countdown
+  function updateCountdown() {
+    const now = new Date();
+    let targetDate = new Date(now.getFullYear(), now.getMonth(), 17);
+    
+    // If the 17th has already passed this month, target next month's 17th
+    if (now.getDate() > 17 || (now.getDate() === 17 && now.getHours() >= 0)) {
+      targetDate = new Date(now.getMonth() === 11 ? now.getFullYear() + 1 : now.getFullYear(), 
+                           now.getMonth() === 11 ? 0 : now.getMonth() + 1, 17);
+    }
+    
+    const targetTime = targetDate.getTime();
+    const currentTime = now.getTime();
+    const distance = targetTime - currentTime;
+    
+    // Calculate months together
+    const monthsTogether = (now.getFullYear() - startDate.getFullYear()) * 12 + 
+                         (now.getMonth() - startDate.getMonth()) + 
+                         (now.getDate() >= startDate.getDate() ? 0 : -1);
+    
+    let days = Math.floor(distance / (1000 * 60 * 60 * 24));
+    let hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    let minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+    let seconds = Math.floor((distance % (1000 * 60)) / 1000);
+    
+    // Format time with leading zeros
+    const formatTime = (time) => time < 10 ? `0${time}` : time;
+    
+    // Check if it's the anniversary (17th of the month)
+    const isAnniversary = now.getDate() === 17 && now.getHours() === 0 && 
+                         now.getMinutes() === 0 && now.getSeconds() <= 5;
+    
+    // Show popup on anniversary (only once per day)
+    if (isAnniversary && !sessionStorage.getItem('anniversaryShown')) {
+      const randomMessage = anniversaryMessages[Math.floor(Math.random() * anniversaryMessages.length)];
+      showAnniversaryPopup(randomMessage, monthsTogether);
+      sessionStorage.setItem('anniversaryShown', 'true');
+      
+      // Reset the flag at midnight
+      const midnight = new Date();
+      midnight.setHours(24, 0, 0, 0);
+      setTimeout(() => {
+        sessionStorage.removeItem('anniversaryShown');
+      }, midnight - now);
+    }
+    
+    // Update countdown display
+    document.getElementById("countdown").innerHTML = 
+      `${formatTime(days)}d ${formatTime(hours)}h ${formatTime(minutes)}m ${formatTime(seconds)}s`;
+    
+    // Update the message based on how close the anniversary is
+    const countdownText = document.querySelector("#additional .card-content p:first-of-type");
+    if (days === 0) {
+      countdownText.textContent = "It's our monthly anniversary today! 🎉";
+    } else if (days === 1) {
+      countdownText.textContent = `Only 1 day until our ${monthsTogether + 1} month${monthsTogether + 1 > 1 ? 's' : ''} together! 💖`;
+    } else if (days < 7) {
+      countdownText.textContent = `Only ${days} days until our ${monthsTogether + 1} month${monthsTogether + 1 > 1 ? 's' : ''} together!`;
+    } else {
+      countdownText.textContent = `Counting down to the 17th - ${monthsTogether} month${monthsTogether !== 1 ? 's' : ''} of love and counting!`;
+    }
+    
+    // Update the months and days counter
+    const monthsCounter = document.querySelector("#additional .card-content p:last-of-type");
+    if (monthsCounter) {
+      const anniversaryDate = new Date('2025-09-17T00:00:00');
+      const now = new Date();
+      
+      // Calculate exact difference in days
+      const diffTime = now - anniversaryDate;
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      
+      // Update the counter text
+      monthsCounter.textContent = `Celebrating 17 Months Together! 💝\n${diffDays} day${diffDays !== 1 ? 's' : ''} since September 17, 2025`;
+    }
+  }
+  
+  // Smooth scroll to section
+  function scrollToSection(sectionId) {
+    const section = document.getElementById(sectionId);
+    if (section) {
+      section.scrollIntoView({ behavior: 'smooth' });
+      closeMenu();
+    }
+  }
+
+  // Toggle menu
+  function toggleMenu() {
+    document.getElementById('sideMenu').classList.toggle('active');
+    document.getElementById('menuOverlay').classList.toggle('active');
+  }
+
+  // Close menu
+  function closeMenu() {
+    document.getElementById('sideMenu').classList.remove('active');
+    document.getElementById('menuOverlay').classList.remove('active');
+  }
+
+  // Check time and set theme
+  function setThemeBasedOnTime() {
+    const hour = new Date().getHours();
+    const isNightTime = hour >= 18 || hour < 6; // 6 PM to 6 AM is considered night
+    const themeToggle = document.getElementById('themeToggle');
+    const icon = themeToggle.querySelector('i');
+    
+    if (isNightTime) {
+      document.body.classList.add('dark-mode');
+      icon.className = 'fas fa-sun';
+      localStorage.setItem('theme', 'dark');
+    } else {
+      document.body.classList.remove('dark-mode');
+      icon.className = 'fas fa-moon';
+      localStorage.setItem('theme', 'light');
+    }
+  }
+  
+  // Loading screen with percentage
+  function showLoadingScreen() {
+    const messages = [
+      "Preparing something special for you...",
+      "Loading our beautiful memories...",
+      "Getting everything ready, my love...",
+      "Just a moment, my darling...",
+      "Your presence makes this page special..."
+    ];
+    
+    const loadingMessage = document.querySelector('.loading-message');
+    const percentageDisplay = document.querySelector('.loading-percentage');
+    const loadingBar = document.querySelector('.loading-bar');
+    
+    loadingMessage.textContent = messages[Math.floor(Math.random() * messages.length)];
+    
+    let progress = 0;
+    const totalTime = 2000; // 2 seconds total
+    const interval = 40; // Update every 40ms for smoother animation
+    const increment = (interval / totalTime) * 100;
+    
+    const loadingInterval = setInterval(() => {
+      progress += increment;
+      if (progress >= 100) {
+        progress = 100;
+        clearInterval(loadingInterval);
+        
+        // Hide loading screen
+        const loadingScreen = document.getElementById('loading-screen');
+        loadingScreen.style.opacity = '0';
+        setTimeout(() => {
+          loadingScreen.style.display = 'none';
+        }, 500);
+      }
+      
+      percentageDisplay.textContent = `${Math.min(Math.round(progress), 100)}%`;
+      loadingBar.style.width = `${progress}%`;
+    }, interval);
+  }
+  
+  // Theme Toggle Functionality
+  function initThemeToggle() {
+    const themeToggle = document.getElementById('themeToggle');
+    const icon = themeToggle.querySelector('i');
+    
+    // Toggle theme on button click
+    themeToggle.addEventListener('click', () => {
+      document.body.classList.toggle('dark-mode');
+      const isDark = document.body.classList.contains('dark-mode');
+      icon.className = isDark ? 'fas fa-sun' : 'fas fa-moon';
+      localStorage.setItem('theme', isDark ? 'dark' : 'light');
+    });
+  }
+  
+  // Initialize
+  document.addEventListener('DOMContentLoaded', () => {
+    // Set initial theme from localStorage if available
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'dark') {
+      document.body.classList.add('dark-mode');
+      const icon = document.querySelector('#themeToggle i');
+      if (icon) icon.className = 'fas fa-sun';
+    }
+    setThemeBasedOnTime();
+    initThemeToggle();
+    showLoadingScreen();
+    updateCountdown();
+    setInterval(updateDateTime, 1000);
+    setInterval(updateCountdown, 1000);
+    
+    // Update music player on load and then every hour to check for month changes
+    updateMusicPlayer();
+    setInterval(updateMusicPlayer, 3600000); // Check every hour
+    
+    // Also update the counter every second to ensure real-time accuracy
+    setInterval(() => {
+      const monthsCounter = document.querySelector("#additional .card-content p:last-of-type");
+      if (monthsCounter) {
+        const anniversaryDate = new Date('2025-09-17T00:00:00');
+        const now = new Date();
+        const diffTime = now - anniversaryDate;
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        monthsCounter.textContent = `Celebrating 17 Months Together! 💝\n${diffDays} day${diffDays !== 1 ? 's' : ''} since September 17, 2025`;
+      }
+    }, 1000);
+    
+    // Initialize popup elements
+    const replyPopup = document.getElementById('reply-popup') || document.getElementById('replyPopup');
+    const replyForm = document.getElementById('reply-form') || document.getElementById('replyForm');
+    const closePopup = document.querySelector('.close-popup');
+    
+    // Handle reply button click
+    const replyButton = document.querySelector('.card-content .btn');
+    if (replyButton) {
+      replyButton.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (replyPopup) replyPopup.style.display = 'flex';
+      });
+    }
+    
+    if (closePopup && replyPopup) {
+      closePopup.addEventListener('click', () => {
+        replyPopup.style.display = 'none';
+      });
+    }
+    
+    // Autoplay music with user interaction
+    document.addEventListener('click', function initAudio() {
+      const audio = document.getElementById('bgMusic');
+      if (audio) {
+        audio.volume = 0.5; // Set volume to 50%
+        const playPromise = audio.play();
+        if (playPromise !== undefined) {
+          playPromise.catch(error => {
+            // Autoplay was prevented, show play button
+            console.log('Autoplay prevented');
+          });
+        }
+      }
+      // Remove this event listener after first interaction
+      document.removeEventListener('click', initAudio);
+    }, { once: true });
+    
+    // Menu toggle
+    const menuToggle = document.getElementById('menuToggle');
+    const menuOverlay = document.getElementById('menuOverlay');
+    
+    if (menuToggle) menuToggle.addEventListener('click', toggleMenu);
+    if (menuOverlay) menuOverlay.addEventListener('click', closeMenu);
+    
+    // Close popup when clicking outside the content
+    if (replyPopup) {
+      window.addEventListener('click', (e) => {
+        if (e.target === replyPopup) {
+          replyPopup.style.display = 'none';
+        }
+      });
+    }
+    
+    // Handle form submission
+    if (replyForm) {
+      replyForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const formData = new FormData(replyForm);
+        const data = Object.fromEntries(formData.entries());
+        
+        try {
+          // Use the fixed phone number with country code for Philippines
+          const phoneNumber = '+639207801637'; // Added +63 country code for Philippines
+          // Create SMS link with fixed number and include sender's phone from form
+          const senderPhone = data.phone ? `From: ${data.phone}\n` : '';
+          const message = `${senderPhone}${data.message || ''}`.trim();
+          // Encode the message for URL
+          const encodedMessage = encodeURIComponent(message);
+          // Create SMS URL with proper formatting
+          const smsUrl = `sms:${phoneNumber}?body=${encodedMessage}`;
+          
+          // Open default SMS app
+          window.location.href = smsUrl;
+          
+          // Show success message
+          alert('Opening your default messaging app to send your message!');
+          replyForm.reset();
+          replyPopup.style.display = 'none';
+          
+        } catch (error) {
+          alert('Failed to open messaging app. Please try again.');
+          console.error('Error:', error);
+        }
+      });
+    }
+  });
+</script>
+
+</body>
+</html>
